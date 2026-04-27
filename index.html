@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Sorting Visualizer</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  color: #e4e4e4;
+  overflow-x: hidden;
+}
+
+.header {
+  text-align: center;
+  padding: 30px 20px;
+  background: linear-gradient(90deg, #e94560, #533483, #0f3460);
+  background-size: 200% 200%;
+  animation: gradientShift 8s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+h1 {
+  font-size: 2.5rem;
+  text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  margin-top: 10px;
+  opacity: 0.8;
+  font-size: 1.1rem;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px auto;
+  flex-wrap: wrap;
+  max-width: 900px;
+}
+
+.tab-btn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 30px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.tab-btn:hover {
+  background: rgba(233, 69, 96, 0.4);
+  transform: translateY(-2px);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #e94560, #533483);
+  box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.5s ease;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 20px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 20px;
+  max-width: 1200px;
+  margin: 0 auto 30px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-group label {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+select, input[type="text"] {
+  padding: 10px 15px;
+  border: 2px solid rgba(233, 69, 96, 0.3);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+select:focus, input[type="text"]:focus {
+  outline: none;
+  border-color: #e94560;
+  box-shadow: 0 0 15px rgba(233, 69, 96, 0.3);
+}
+
+select option {
+  background: #1a1a2e;
+  color: white;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 120px;
+  height: 8px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #e94560, #533483);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.btn {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #e94560, #533483);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(233, 69, 96, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.btn-icon {
+  padding: 10px 15px;
+  font-size: 1.2rem;
+}
+
+.visualizer-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.sort-box {
+  background: linear-gradient(145deg, rgba(30, 30, 60, 0.8), rgba(15, 52, 96, 0.6));
+  border-radius: 20px;
+  padding: 25px;
+  width: 420px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease;
+}
+
+.sort-box:hover {
+  transform: translateY(-5px);
+}
+
+.sort-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sort-title .icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.bubble-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+.selection-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.insertion-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.merge-icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.quick-icon { background: linear-gradient(135deg, #fa709a, #fee140); }
+
+.array-display {
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.bar {
+  border-radius: 5px 5px 0 0;
+  transition: all 0.15s ease;
+  position: relative;
+  min-width: 8px;
+  max-width: 35px;
+  flex: 1;
+}
+
+.bar.comparing {
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+.bar.swapping {
+  animation: pulse 0.3s ease;
+}
+
+.bar.sorted {
+  opacity: 0.7;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.1); }
+}
+
+.bar-value {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.complexity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 3px;
+}
+
+.time-badge {
+  background: rgba(233, 69, 96, 0.2);
+  border: 1px solid rgba(233, 69, 96, 0.4);
+}
+
+.space-badge {
+  background: rgba(83, 52, 131, 0.2);
+  border: 1px solid rgba(83, 52, 131, 0.4);
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #e94560;
+}
+
+.trick-box {
+  background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(83, 52, 131, 0.1));
+  border-left: 4px solid #e94560;
+  padding: 15px;
+  border-radius: 0 10px 10px 0;
+  margin-top: 15px;
+}
+
+.trick-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e94560;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trick-content {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+.mnemonic {
+  background: rgba(255,255,255,0.1);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  color: #4facfe;
+}
+
+/* Graph Section */
+.graph-section {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 30px;
+  background: linear-gradient(145deg, rgba(30, 30, 60, 0.8), rgba(15, 52, 96, 0.6));
+  border-radius: 25px;
+  backdrop-filter: blur(10px);
+}
+
+.graph-title {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+}
+
+.graph-container {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  flex-wrap: wrap;
+}
+
+.graph-box {
+  width: 500px;
+  height: 350px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 15px;
+  padding: 20px;
+  position: relative;
+}
+
+.graph-box h3 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 280px;
+  position: relative;
+}
+
+.graph-bar-container {
+  position: absolute;
+  bottom: 30px;
+  left: 40px;
+  right: 20px;
+  height: 200px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  border-left: 2px solid rgba(255,255,255,0.3);
+  border-bottom: 2px solid rgba(255,255,255,0.3);
+}
+
+.graph-bar {
+  width: 60px;
+  border-radius: 5px 5px 0 0;
+  position: relative;
+  transition: height 1s ease;
+  cursor: pointer;
+}
+
+.graph-bar:hover {
+  filter: brightness(1.2);
+}
+
+.graph-bar-label {
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.graph-bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.y-axis-label {
+  position: absolute;
+  left: 5px;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.graph-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.legend-color {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+}
+
+/* Best/Worst Cases Section */
+.cases-section {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 30px;
+}
+
+.cases-title {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+}
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 25px;
+}
+
+.case-card {
+  background: linear-gradient(145deg, rgba(30, 30, 60, 0.9), rgba(15, 52, 96, 0.7));
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all 0.3s ease;
+}
+
+.case-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.case-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.case-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.case-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.case-scenarios {
+  display: grid;
+  gap: 15px;
+}
+
+.scenario {
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.2);
+}
+
+.scenario-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scenario-title.best { color: #43e97b; }
+.scenario-title.worst { color: #f5576c; }
+
+.scenario-desc {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  line-height: 1.5;
+}
+
+.example-array {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.example-num {
+  padding: 5px 10px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 5px;
+  font-size: 0.8rem;
+  font-family: 'Courier New', monospace;
+}
+
+/* Code Display */
+.code-section {
+  margin-top: 15px;
+}
+
+.code-toggle {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.code-toggle:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.code-block {
+  display: none;
+  background: #0d1117;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 10px;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.code-block.show {
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 500px; }
+}
+
+.keyword { color: #ff79c6; }
+.function { color: #50fa7b; }
+.number { color: #bd93f9; }
+.comment { color: #6272a4; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 30px;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  h1 { font-size: 1.8rem; }
+  .sort-box { width: 100%; max-width: 400px; }
+  .controls { padding: 15px; }
+  .graph-box { width: 100%; }
+}
+
+/* Progress indicator */
+.progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e94560, #533483);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* Animation for sorted completion */
+@keyframes celebrate {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.sort-box.completed {
+  animation: celebrate 0.5s ease;
+  border-color: #43e97b;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎯 Ultimate Sorting Visualizer</h1>
+  <p class="subtitle">Learn, Visualize & Master Sorting Algorithms</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="visualizer">🎨 Visualizer</button>
+  <button class="tab-btn" data-tab="comparison">📊 Performance Graphs</button>
+  <button class="tab-btn" data-tab="cases">🎯 Best & Worst Cases</button>
+  <button class="tab-btn" data-tab="tricks">💡 Quick Tricks</button>
+</div>
+
+<!-- VISUALIZER TAB -->
+<div id="visualizer" class="tab-content active">
+  <div class="controls">
+    <div class="control-group">
+      <label>Mode:</label>
+      <select id="mode">
+        <option value="single">Single Algorithm</option>
+        <option value="race">Race Mode (All)</option>
+      </select>
+    </div>
+    
+    <div class="control-group" id="algoSelect">
+      <label>Algorithm:</label>
+      <select id="algo">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+        <option value="merge">Merge Sort</option>
+        <option value="quick">Quick Sort</option>
+      </select>
+    </div>
+    
+    <div class="control-group">
+      <label>Input:</label>
+      <select id="inputType">
+        <option value="random">Random</option>
+        <option value="sorted">Already Sorted</option>
+        <option value="reverse">Reverse Sorted</option>
+        <option value="nearly">Nearly Sorted</option>
+        <option value="manual">Manual Input</option>
+      </select>
+    </div>
+    
+    <div class="control-group" id="manualGroup" style="display:none">
+      <input type="text" id="manualInput" placeholder="e.g., 64, 34, 25, 12, 22, 11, 90">
+    </div>
+    
+    <div class="control-group">
+      <label>Size:</label>
+      <select id="arraySize">
+        <option value="10">10</option>
+        <option value="15" selected>15</option>
+        <option value="20">20</option>
+        <option value="30">30</option>
+        <option value="50">50</option>
+      </select>
+    </div>
+    
+    <div class="control-group">
+      <label>Speed:</label>
+      <input type="range" id="speed" min="10" max="500" value="150">
+    </div>
+  </div>
+  
+  <div class="controls" style="margin-top: -10px">
+    <button class="btn btn-primary" onclick="generateArray()">
+      🔄 Generate Array
+    </button>
+    <button class="btn btn-primary" onclick="startSort()">
+      ▶️ Start Sorting
+    </button>
+    <button class="btn btn-secondary btn-icon" onclick="prevStep()">⏮️</button>
+    <button class="btn btn-secondary btn-icon" onclick="nextStep()">⏭️</button>
+    <button class="btn btn-secondary" onclick="pauseSort()">
+      ⏸️ Pause
+    </button>
+    <button class="btn btn-secondary" onclick="resetSort()">
+      🔁 Reset
+    </button>
+  </div>
+  
+  <div class="visualizer-container" id="container"></div>
+</div>
+
+<!-- COMPARISON/GRAPHS TAB -->
+<div id="comparison" class="tab-content">
+  <div class="graph-section">
+    <h2 class="graph-title">📈 Algorithm Performance Comparison</h2>
+    
+    <div class="controls" style="margin-bottom: 30px">
+      <div class="control-group">
+        <label>Array Size for Test:</label>
+        <select id="graphSize">
+          <option value="100">100 elements</option>
+          <option value="500">500 elements</option>
+          <option value="1000" selected>1000 elements</option>
+          <option value="5000">5000 elements</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Input Type:</label>
+        <select id="graphInput">
+          <option value="random">Random</option>
+          <option value="sorted">Sorted</option>
+          <option value="reverse">Reverse</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="runBenchmark()">
+        🚀 Run Benchmark
+      </button>
+    </div>
+    
+    <div class="graph-container">
+      <div class="graph-box">
+        <h3>⏱️ Time Taken (ms)</h3>
+        <div class="graph-canvas">
+          <span class="y-axis-label" style="top: 10px">Max</span>
+          <span class="y-axis-label" style="top: 100px">Mid</span>
+          <span class="y-axis-label" style="bottom: 35px">0</span>
+          <div class="graph-bar-container" id="timeGraph"></div>
+        </div>
+      </div>
+      
+      <div class="graph-box">
+        <h3>🔄 Comparisons Made</h3>
+        <div class="graph-canvas">
+          <span class="y-axis-label" style="top: 10px">Max</span>
+          <span class="y-axis-label" style="top: 100px">Mid</span>
+          <span class="y-axis-label" style="bottom: 35px">0</span>
+          <div class="graph-bar-container" id="comparisonsGraph"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="graph-legend">
+      <div class="legend-item">
+        <div class="legend-color" style="background: linear-gradient(135deg, #667eea, #764ba2)"></div>
+        <span>Bubble</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: linear-gradient(135deg, #f093fb, #f5576c)"></div>
+        <span>Selection</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: linear-gradient(135deg, #4facfe, #00f2fe)"></div>
+        <span>Insertion</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: linear-gradient(135deg, #43e97b, #38f9d7)"></div>
+        <span>Merge</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: linear-gradient(135deg, #fa709a, #fee140)"></div>
+        <span>Quick</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BEST/WORST CASES TAB -->
+<div id="cases" class="tab-content">
+  <div class="cases-section">
+    <h2 class="cases-title">🎯 When to Use Each Algorithm</h2>
+    
+    <div class="cases-grid">
+      <!-- Bubble Sort -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon bubble-icon">🫧</div>
+          <div>
+            <div class="case-name">Bubble Sort</div>
+            <span class="complexity-badge time-badge">O(n²)</span>
+            <span class="complexity-badge space-badge">O(1)</span>
+          </div>
+        </div>
+        <div class="case-scenarios">
+          <div class="scenario">
+            <div class="scenario-title best">✅ Best Use Case</div>
+            <div class="scenario-desc">
+              <strong>Nearly sorted small arrays</strong> — When data is almost in order, bubble sort can exit early with O(n) time. Great for educational purposes and tiny datasets.
+            </div>
+            <div class="example-array">
+              <span class="example-num">1</span>
+              <span class="example-num">2</span>
+              <span class="example-num">4</span>
+              <span class="example-num">3</span>
+              <span class="example-num">5</span>
+              <span class="example-num">6</span>
+            </div>
+          </div>
+          <div class="scenario">
+            <div class="scenario-title worst">❌ Worst Use Case</div>
+            <div class="scenario-desc">
+              <strong>Reverse sorted arrays</strong> — Every element needs to "bubble" all the way up, making maximum swaps. Avoid for any performance-critical application.
+            </div>
+            <div class="example-array">
+              <span class="example-num">6</span>
+              <span class="example-num">5</span>
+              <span class="example-num">4</span>
+              <span class="example-num">3</span>
+              <span class="example-num">2</span>
+              <span class="example-num">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Selection Sort -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon selection-icon">👆</div>
+          <div>
+            <div class="case-name">Selection Sort</div>
+            <span class="complexity-badge time-badge">O(n²)</span>
+            <span class="complexity-badge space-badge">O(1)</span>
+          </div>
+        </div>
+        <div class="case-scenarios">
+          <div class="scenario">
+            <div class="scenario-title best">✅ Best Use Case</div>
+            <div class="scenario-desc">
+              <strong>When memory writes are expensive</strong> — Makes minimum number of swaps (at most n). Ideal for flash memory or when swap cost > comparison cost.
+            </div>
+            <div class="example-array">
+              <span class="example-num">5</span>
+              <span class="example-num">3</span>
+              <span class="example-num">8</span>
+              <span class="example-num">1</span>
+              <span class="example-num">9</span>
+              <span class="example-num">2</span>
+            </div>
+          </div>
+          <div class="scenario">
+            <div class="scenario-title worst">❌ Worst Use Case</div>
+            <div class="scenario-desc">
+              <strong>Large datasets or already sorted data</strong> — Always O(n²) comparisons regardless of initial order. No early termination possible.
+            </div>
+            <div class="example-array">
+              <span class="example-num">1</span>
+              <span class="example-num">2</span>
+              <span class="example-num">3</span>
+              <span class="example-num">4</span>
+              <span class="example-num">5</span>
+              <span class="example-num">6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Insertion Sort -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon insertion-icon">📥</div>
+          <div>
+            <div class="case-name">Insertion Sort</div>
+            <span class="complexity-badge time-badge">O(n) - O(n²)</span>
+            <span class="complexity-badge space-badge">O(1)</span>
+          </div>
+        </div>
+        <div class="case-scenarios">
+          <div class="scenario">
+            <div class="scenario-title best">✅ Best Use Case</div>
+            <div class="scenario-desc">
+              <strong>Small arrays or online sorting</strong> — Perfect when data arrives one piece at a time. Excellent for nearly sorted data and small n (< 50).
+            </div>
+            <div class="example-array">
+              <span class="example-num">2</span>
+              <span class="example-num">3</span>
+              <span class="example-num">1</span>
+              <span class="example-num">5</span>
+              <span class="example-num">4</span>
+              <span class="example-num">6</span>
+            </div>
+          </div>
+          <div class="scenario">
+            <div class="scenario-title worst">❌ Worst Use Case</div>
+            <div class="scenario-desc">
+              <strong>Large reverse-sorted arrays</strong> — Each new element shifts all previous elements. Becomes very slow as array grows.
+            </div>
+            <div class="example-array">
+              <span class="example-num">100</span>
+              <span class="example-num">90</span>
+              <span class="example-num">80</span>
+              <span class="example-num">70</span>
+              <span class="example-num">60</span>
+              <span class="example-num">...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Merge Sort -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon merge-icon">🔀</div>
+          <div>
+            <div class="case-name">Merge Sort</div>
+            <span class="complexity-badge time-badge">O(n log n)</span>
+            <span class="complexity-badge space-badge">O(n)</span>
+          </div>
+        </div>
+        <div class="case-scenarios">
+          <div class="scenario">
+            <div class="scenario-title best">✅ Best Use Case</div>
+            <div class="scenario-desc">
+              <strong>Large datasets needing stable sort</strong> — Consistent O(n log n) regardless of input. Perfect for linked lists and external sorting (files).
+            </div>
+            <div class="example-array">
+              <span class="example-num">Any</span>
+              <span class="example-num">Large</span>
+              <span class="example-num">Dataset</span>
+              <span class="example-num">Works!</span>
+            </div>
+          </div>
+          <div class="scenario">
+            <div class="scenario-title worst">❌ Worst Use Case</div>
+            <div class="scenario-desc">
+              <strong>Memory-constrained environments</strong> — Requires O(n) extra space. Not ideal for embedded systems or when memory is premium.
+            </div>
+            <div class="example-array">
+              <span class="example-num">Limited</span>
+              <span class="example-num">RAM</span>
+              <span class="example-num">❌</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quick Sort -->
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon quick-icon">⚡</div>
+          <div>
+            <div class="case-name">Quick Sort</div>
+            <span class="complexity-badge time-badge">O(n log n) avg</span>
+            <span class="complexity-badge space-badge">O(log n)</span>
+          </div>
+        </div>
+        <div class="case-scenarios">
+          <div class="scenario">
+            <div class="scenario-title best">✅ Best Use Case</div>
+            <div class="scenario-desc">
+              <strong>General-purpose large arrays</strong> — Fastest average case in practice. Cache-friendly and in-place. Default choice for most sorting needs.
+            </div>
+            <div class="example-array">
+              <span class="example-num">Random</span>
+              <span class="example-num">Data</span>
+              <span class="example-num">Works</span>
+              <span class="example-num">Great!</span>
+            </div>
+          </div>
+          <div class="scenario">
+            <div class="scenario-title worst">❌ Worst Use Case</div>
+            <div class="scenario-desc">
+              <strong>Already sorted with bad pivot</strong> — Degrades to O(n²) if pivot is always min/max. Use randomized pivot or median-of-three to avoid.
+            </div>
+            <div class="example-array">
+              <span class="example-num">1</span>
+              <span class="example-num">2</span>
+              <span class="example-num">3</span>
+              <span class="example-num">4</span>
+              <span class="example-num">5</span>
+              <span class="example-num">...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRICKS TAB -->
+<div id="tricks" class="tab-content">
+  <div class="cases-section">
+    <h2 class="cases-title">💡 Quick Memory Tricks & Mnemonics</h2>
+    
+    <div class="cases-grid">
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon bubble-icon">🫧</div>
+          <div class="case-name">Bubble Sort</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">🧠 How to Remember</div>
+          <div class="trick-content">
+            Think of <strong>bubbles rising in water</strong> — larger bubbles (bigger numbers) float up to the top!
+          </div>
+          <div class="mnemonic">"Big bubbles go up, one swap at a time"</div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">⚡ Quick Logic</div>
+          <div class="trick-content">
+            <strong>Compare neighbors → Swap if wrong → Repeat until done</strong>
+            <br><br>
+            Loop through, if arr[j] > arr[j+1], swap them. After each pass, largest "bubbles up" to end.
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">🎯 When to Pick</div>
+          <div class="trick-content">
+            ✅ Teaching/learning<br>
+            ✅ Very small arrays (n < 10)<br>
+            ❌ Never for real applications
+          </div>
+        </div>
+      </div>
+      
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon selection-icon">👆</div>
+          <div class="case-name">Selection Sort</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">🧠 How to Remember</div>
+          <div class="trick-content">
+            Like <strong>picking the smallest candy</strong> from a jar each time and placing it in line!
+          </div>
+          <div class="mnemonic">"Select minimum, place at front, repeat"</div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">⚡ Quick Logic</div>
+          <div class="trick-content">
+            <strong>Find min in unsorted → Swap to sorted position → Shrink unsorted</strong>
+            <br><br>
+            For position i, scan remaining array for minimum, swap it to position i.
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">🎯 Unique Property</div>
+          <div class="trick-content">
+            Makes <strong>exactly n-1 swaps</strong> regardless of input! Best when writing to memory is expensive.
+          </div>
+        </div>
+      </div>
+      
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon insertion-icon">📥</div>
+          <div class="case-name">Insertion Sort</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">🧠 How to Remember</div>
+          <div class="trick-content">
+            Like <strong>sorting playing cards</strong> in your hand — pick each card and insert it into the right spot!
+          </div>
+          <div class="mnemonic">"Pick, Shift right, Insert in place"</div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">⚡ Quick Logic</div>
+          <div class="trick-content">
+            <strong>Take element → Find correct position in sorted part → Shift and insert</strong>
+            <br><br>
+            Start from index 1. Compare with left elements, shift them right until you find the spot.
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">🎯 Secret Superpower</div>
+          <div class="trick-content">
+            <strong>Online algorithm!</strong> Can sort data as it arrives. Also fastest for nearly-sorted arrays.
+          </div>
+        </div>
+      </div>
+      
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon merge-icon">🔀</div>
+          <div class="case-name">Merge Sort</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">🧠 How to Remember</div>
+          <div class="trick-content">
+            <strong>Divide and conquer!</strong> Split army in half repeatedly, then merge sorted halves back together.
+          </div>
+          <div class="mnemonic">"Split → Sort halves → Merge back"</div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">⚡ Quick Logic</div>
+          <div class="trick-content">
+            <strong>Recursively split → Sort left/right → Merge with two pointers</strong>
+            <br><br>
+            Base: single element is sorted. Merge: compare front of each half, take smaller.
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">🎯 Key Property</div>
+          <div class="trick-content">
+            <strong>Stable + Guaranteed O(n log n)</strong>. Never degrades! Perfect for linked lists.
+          </div>
+        </div>
+      </div>
+      
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon quick-icon">⚡</div>
+          <div class="case-name">Quick Sort</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">🧠 How to Remember</div>
+          <div class="trick-content">
+            Pick a <strong>pivot</strong> and organize a party — everyone shorter goes left, taller goes right!
+          </div>
+          <div class="mnemonic">"Pivot picks position, partitions the rest"</div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">⚡ Quick Logic</div>
+          <div class="trick-content">
+            <strong>Pick pivot → Partition array → Recurse on both sides</strong>
+            <br><br>
+            Elements < pivot go left, > pivot go right. Pivot lands in final sorted position!
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">🎯 Pro Tips</div>
+          <div class="trick-content">
+            • Use <strong>random pivot</strong> to avoid O(n²)<br>
+            • <strong>Median-of-three</strong> is even better<br>
+            • Switch to insertion sort for small subarrays (n < 10)
+          </div>
+        </div>
+      </div>
+      
+      <div class="case-card">
+        <div class="case-header">
+          <div class="case-icon" style="background: linear-gradient(135deg, #ffecd2, #fcb69f)">📊</div>
+          <div class="case-name">Complexity Cheat Sheet</div>
+        </div>
+        <div class="trick-box">
+          <div class="trick-title">⏱️ Time Complexity Summary</div>
+          <div class="trick-content" style="font-family: monospace; font-size: 0.8rem;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.2)">
+                <td style="padding: 5px"><strong>Algorithm</strong></td>
+                <td style="padding: 5px"><strong>Best</strong></td>
+                <td style="padding: 5px"><strong>Avg</strong></td>
+                <td style="padding: 5px"><strong>Worst</strong></td>
+              </tr>
+              <tr><td style="padding: 5px">Bubble</td><td style="color: #43e97b">O(n)</td><td style="color: #f5576c">O(n²)</td><td style="color: #f5576c">O(n²)</td></tr>
+              <tr><td style="padding: 5px">Selection</td><td style="color: #f5576c">O(n²)</td><td style="color: #f5576c">O(n²)</td><td style="color: #f5576c">O(n²)</td></tr>
+              <tr><td style="padding: 5px">Insertion</td><td style="color: #43e97b">O(n)</td><td style="color: #f5576c">O(n²)</td><td style="color: #f5576c">O(n²)</td></tr>
+              <tr><td style="padding: 5px">Merge</td><td style="color: #4facfe">O(n log n)</td><td style="color: #4facfe">O(n log n)</td><td style="color: #4facfe">O(n log n)</td></tr>
+              <tr><td style="padding: 5px">Quick</td><td style="color: #4facfe">O(n log n)</td><td style="color: #4facfe">O(n log n)</td><td style="color: #f5576c">O(n²)</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="trick-box" style="margin-top: 10px">
+          <div class="trick-title">💾 Space Complexity</div>
+          <div class="trick-content">
+            <strong>O(1) in-place:</strong> Bubble, Selection, Insertion<br>
+            <strong>O(n):</strong> Merge Sort (needs temp array)<br>
+            <strong>O(log n):</strong> Quick Sort (recursion stack)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Made with ❤️ for learning algorithms | Visualize • Understand • Master
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Global state
+let baseArray = [];
+let visualizers = [];
+let isPaused = false;
+let animationTimeouts = [];
+
+const colors = {
+  bubble: ['#667eea', '#764ba2'],
+  selection: ['#f093fb', '#f5576c'],
+  insertion: ['#4facfe', '#00f2fe'],
+  merge: ['#43e97b', '#38f9d7'],
+  quick: ['#fa709a', '#fee140']
+};
+
+const algoInfo = {
+  bubble: {
+    name: 'Bubble Sort',
+    time: 'O(n²)',
+    space: 'O(1)',
+    trick: 'Compare neighbors, swap if wrong. Large values "bubble up".'
+  },
+  selection: {
+    name: 'Selection Sort',
+    time: 'O(n²)',
+    space: 'O(1)',
+    trick: 'Find minimum, swap to front. Minimal writes!'
+  },
+  insertion: {
+    name: 'Insertion Sort',
+    time: 'O(n) - O(n²)',
+    space: 'O(1)',
+    trick: 'Insert each element into sorted portion. Like sorting cards.'
+  },
+  merge: {
+    name: 'Merge Sort',
+    time: 'O(n log n)',
+    space: 'O(n)',
+    trick: 'Divide in half, sort recursively, merge back.'
+  },
+  quick: {
+    name: 'Quick Sort',
+    time: 'O(n log n) avg',
+    space: 'O(log n)',
+    trick: 'Pick pivot, partition around it, recurse on halves.'
+  }
+};
+
+// Input type change handler
+document.getElementById('inputType').addEventListener('change', () => {
+  const manual = document.getElementById('inputType').value === 'manual';
+  document.getElementById('manualGroup').style.display = manual ? 'flex' : 'none';
+});
+
+// Mode change handler
+document.getElementById('mode').addEventListener('change', () => {
+  const single = document.getElementById('mode').value === 'single';
+  document.getElementById('algoSelect').style.display = single ? 'flex' : 'none';
+  if (!single) generateArray();
+});
+
+function generateArray() {
+  const inputType = document.getElementById('inputType').value;
+  const size = parseInt(document.getElementById('arraySize').value);
+  
+  if (inputType === 'manual') {
+    const input = document.getElementById('manualInput').value.trim();
+    if (!input) {
+      alert('Please enter numbers separated by commas (e.g., 64, 34, 25, 12)');
+      return;
+    }
+    baseArray = input.split(',')
+      .map(x => x.trim())
+      .filter(x => x !== '' && !isNaN(x))
+      .map(Number);
+    if (baseArray.length === 0) {
+      alert('Invalid input! Please enter valid numbers.');
+      return;
+    }
+  } else {
+    baseArray = [];
+    for (let i = 0; i < size; i++) {
+      baseArray.push(Math.floor(Math.random() * 180) + 20);
+    }
+    
+    if (inputType === 'sorted') {
+      baseArray.sort((a, b) => a - b);
+    } else if (inputType === 'reverse') {
+      baseArray.sort((a, b) => b - a);
+    } else if (inputType === 'nearly') {
+      baseArray.sort((a, b) => a - b);
+      // Swap a few random pairs
+      for (let i = 0; i < Math.floor(size / 5); i++) {
+        const j = Math.floor(Math.random() * (size - 1));
+        [baseArray[j], baseArray[j + 1]] = [baseArray[j + 1], baseArray[j]];
+      }
+    }
+  }
+  
+  setupVisualizers();
+}
+
+function setupVisualizers() {
+  const container = document.getElementById('container');
+  container.innerHTML = '';
+  visualizers = [];
+  clearTimeouts();
+  
+  const mode = document.getElementById('mode').value;
+  const algos = mode === 'single' 
+    ? [document.getElementById('algo').value]
+    : ['bubble', 'selection', 'insertion', 'merge', 'quick'];
+  
+  algos.forEach(algo => {
+    const box = document.createElement('div');
+    box.className = 'sort-box';
+    box.id = `box-${algo}`;
+    
+    const info = algoInfo[algo];
+    
+    box.innerHTML = `
+      <div class="sort-title">
+        <div class="icon ${algo}-icon">${getIcon(algo)}</div>
+        ${info.name}
+      </div>
+      <div class="array-display" id="array-${algo}"></div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-value" id="comps-${algo}">0</div>
+          <div>Comparisons</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="swaps-${algo}">0</div>
+          <div>Swaps</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="time-${algo}">0ms</div>
+          <div>Time</div>
+        </div>
+      </div>
+      <div style="margin: 10px 0">
+        <span class="complexity-badge time-badge">⏱️ ${info.time}</span>
+        <span class="complexity-badge space-badge">💾 ${info.space}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-${algo}" style="width: 0%"></div>
+      </div>
+      <div class="trick-box">
+        <div class="trick-title">💡 Quick Tip</div>
+        <div class="trick-content">${info.trick}</div>
+      </div>
+    `;
+    
+    container.appendChild(box);
+    
+    visualizers.push({
+      algo,
+      arrayDiv: document.getElementById(`array-${algo}`),
+      steps: [],
+      step: 0,
+      comparisons: 0,
+      swaps: 0
+    });
+  });
+  
+  renderAll();
+}
+
+function getIcon(algo) {
+  const icons = { bubble: '🫧', selection: '👆', insertion: '📥', merge: '🔀', quick: '⚡' };
+  return icons[algo] || '📊';
+}
+
+function render(array, container, algo, highlights = {}) {
+  container.innerHTML = '';
+  const maxVal = Math.max(...array);
+  const [color1, color2] = colors[algo];
+  
+  array.forEach((v, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const heightPercent = (v / maxVal) * 180;
+    bar.style.height = heightPercent + 'px';
+    bar.style.background = `linear-gradient(180deg, ${color1}, ${color2})`;
+    
+    if (highlights.comparing && highlights.comparing.includes(i)) {
+      bar.classList.add('comparing');
+      bar.style.background = '#fff';
+    }
+    if (highlights.swapping && highlights.swapping.includes(i)) {
+      bar.classList.add('swapping');
+      bar.style.background = '#f5576c';
+    }
+    if (highlights.sorted && highlights.sorted.includes(i)) {
+      bar.classList.add('sorted');
+    }
+    
+    if (array.length <= 20) {
+      const label = document.createElement('span');
+      label.className = 'bar-value';
+      label.textContent = v;
+      bar.appendChild(label);
+    }
+    
+    container.appendChild(bar);
+  });
+}
+
+function renderAll() {
+  visualizers.forEach(v => render([...baseArray], v.arrayDiv, v.algo));
+}
+
+function clearTimeouts() {
+  animationTimeouts.forEach(t => clearTimeout(t));
+  animationTimeouts = [];
+  isPaused = false;
+}
+
+// Sorting algorithms that record steps
+function generateSteps(v) {
+  v.steps = [];
+  v.comparisons = 0;
+  v.swaps = 0;
+  
+  const a = [...baseArray];
+  
+  function record(arr, highlights = {}) {
+    v.steps.push({
+      array: [...arr],
+      highlights,
+      comparisons: v.comparisons,
+      swaps: v.swaps
+    });
+  }
+  
+  record(a);
+  
+  if (v.algo === 'bubble') {
+    for (let i = 0; i < a.length; i++) {
+      for (let j = 0; j < a.length - i - 1; j++) {
+        v.comparisons++;
+        record(a, { comparing: [j, j + 1] });
+        if (a[j] > a[j + 1]) {
+          [a[j], a[j + 1]] = [a[j + 1], a[j]];
+          v.swaps++;
+          record(a, { swapping: [j, j + 1] });
+        }
+      }
+    }
+  }
+  
+  if (v.algo === 'selection') {
+    for (let i = 0; i < a.length; i++) {
+      let minIdx = i;
+      for (let j = i + 1; j < a.length; j++) {
+        v.comparisons++;
+        record(a, { comparing: [minIdx, j] });
+        if (a[j] < a[minIdx]) {
+          minIdx = j;
+        }
+      }
+      if (minIdx !== i) {
+        [a[i], a[minIdx]] = [a[minIdx], a[i]];
+        v.swaps++;
+        record(a, { swapping: [i, minIdx] });
+      }
+    }
+  }
+  
+  if (v.algo === 'insertion') {
+    for (let i = 1; i < a.length; i++) {
+      let key = a[i];
+      let j = i - 1;
+      record(a, { comparing: [i] });
+      while (j >= 0 && a[j] > key) {
+        v.comparisons++;
+        a[j + 1] = a[j];
+        v.swaps++;
+        record(a, { swapping: [j, j + 1] });
+        j--;
+      }
+      a[j + 1] = key;
+      record(a);
+    }
+  }
+  
+  if (v.algo === 'merge') {
+    function mergeSort(arr, l, r) {
+      if (l >= r) return;
+      const m = Math.floor((l + r) / 2);
+      mergeSort(arr, l, m);
+      mergeSort(arr, m + 1, r);
+      merge(arr, l, m, r);
+    }
+    
+    function merge(arr, l, m, r) {
+      const left = arr.slice(l, m + 1);
+      const right = arr.slice(m + 1, r + 1);
+      let i = 0, j = 0, k = l;
+      
+      while (i < left.length && j < right.length) {
+        v.comparisons++;
+        record(arr, { comparing: [l + i, m + 1 + j] });
+        if (left[i] <= right[j]) {
+          arr[k] = left[i];
+          i++;
+        } else {
+          arr[k] = right[j];
+          j++;
+        }
+        v.swaps++;
+        k++;
+        record(arr, { swapping: [k - 1] });
+      }
+      
+      while (i < left.length) {
+        arr[k] = left[i];
+        i++;
+        k++;
+        record(arr);
+      }
+      
+      while (j < right.length) {
+        arr[k] = right[j];
+        j++;
+        k++;
+        record(arr);
+      }
+    }
+    
+    mergeSort(a, 0, a.length - 1);
+  }
+  
+  if (v.algo === 'quick') {
+    function quickSort(arr, low, high) {
+      if (low < high) {
+        const pi = partition(arr, low, high);
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+      }
+    }
+    
+    function partition(arr, low, high) {
+      const pivot = arr[high];
+      let i = low - 1;
+      
+      for (let j = low; j < high; j++) {
+        v.comparisons++;
+        record(arr, { comparing: [j, high] });
+        if (arr[j] < pivot) {
+          i++;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          v.swaps++;
+          record(arr, { swapping: [i, j] });
+        }
+      }
+      [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+      v.swaps++;
+      record(arr, { swapping: [i + 1, high] });
+      return i + 1;
+    }
+    
+    quickSort(a, 0, a.length - 1);
+  }
+  
+  record(a, { sorted: Array.from({ length: a.length }, (_, i) => i) });
+}
+
+function startSort() {
+  clearTimeouts();
+  
+  visualizers.forEach(v => {
+    v.steps = [];
+    v.step = 0;
+    generateSteps(v);
+  });
+  
+  const startTime = performance.now();
+  play(startTime);
+}
+
+function play(startTime) {
+  if (isPaused) return;
+  
+  let allDone = true;
+  const speed = 510 - parseInt(document.getElementById('speed').value);
+  
+  visualizers.forEach(v => {
+    if (v.step < v.steps.length) {
+      const stepData = v.steps[v.step];
+      render(stepData.array, v.arrayDiv, v.algo, stepData.highlights);
+      
+      document.getElementById(`comps-${v.algo}`).textContent = stepData.comparisons;
+      document.getElementById(`swaps-${v.algo}`).textContent = stepData.swaps;
+      document.getElementById(`time-${v.algo}`).textContent = 
+        Math.round(performance.now() - startTime) + 'ms';
+      
+      const progress = (v.step / (v.steps.length - 1)) * 100;
+      document.getElementById(`progress-${v.algo}`).style.width = progress + '%';
+      
+      v.step++;
+      allDone = false;
+      
+      if (v.step >= v.steps.length) {
+        document.getElementById(`box-${v.algo}`).classList.add('completed');
+      }
+    }
+  });
+  
+  if (!allDone) {
+    const timeout = setTimeout(() => play(startTime), speed);
+    animationTimeouts.push(timeout);
+  }
+}
+
+function pauseSort() {
+  isPaused = !isPaused;
+  if (!isPaused) {
+    const startTime = performance.now();
+    play(startTime);
+  }
+}
+
+function resetSort() {
+  clearTimeouts();
+  visualizers.forEach(v => {
+    v.step = 0;
+    document.getElementById(`comps-${v.algo}`).textContent = '0';
+    document.getElementById(`swaps-${v.algo}`).textContent = '0';
+    document.getElementById(`time-${v.algo}`).textContent = '0ms';
+    document.getElementById(`progress-${v.algo}`).style.width = '0%';
+    document.getElementById(`box-${v.algo}`).classList.remove('completed');
+  });
+  renderAll();
+}
+
+function nextStep() {
+  visualizers.forEach(v => {
+    if (v.step < v.steps.length) {
+      const stepData = v.steps[v.step];
+      render(stepData.array, v.arrayDiv, v.algo, stepData.highlights);
+      document.getElementById(`comps-${v.algo}`).textContent = stepData.comparisons;
+      document.getElementById(`swaps-${v.algo}`).textContent = stepData.swaps;
+      const progress = (v.step / (v.steps.length - 1)) * 100;
+      document.getElementById(`progress-${v.algo}`).style.width = progress + '%';
+      v.step++;
+    }
+  });
+}
+
+function prevStep() {
+  visualizers.forEach(v => {
+    if (v.step > 1) {
+      v.step--;
+      const stepData = v.steps[v.step - 1];
+      render(stepData.array, v.arrayDiv, v.algo, stepData.highlights);
+      document.getElementById(`comps-${v.algo}`).textContent = stepData.comparisons;
+      document.getElementById(`swaps-${v.algo}`).textContent = stepData.swaps;
+      const progress = ((v.step - 1) / (v.steps.length - 1)) * 100;
+      document.getElementById(`progress-${v.algo}`).style.width = progress + '%';
+    }
+  });
+}
+
+// Benchmark for graphs
+function runBenchmark() {
+  const size = parseInt(document.getElementById('graphSize').value);
+  const inputType = document.getElementById('graphInput').value;
+  
+  let testArray = [];
+  for (let i = 0; i < size; i++) {
+    testArray.push(Math.floor(Math.random() * 10000));
+  }
+  
+  if (inputType === 'sorted') testArray.sort((a, b) => a - b);
+  if (inputType === 'reverse') testArray.sort((a, b) => b - a);
+  
+  const results = {};
+  const algos = ['bubble', 'selection', 'insertion', 'merge', 'quick'];
+  
+  algos.forEach(algo => {
+    const arr = [...testArray];
+    let comparisons = 0;
+    const start = performance.now();
+    
+    if (algo === 'bubble') {
+      for (let i = 0; i < arr.length; i++) {
+        for (let j = 0; j < arr.length - i - 1; j++) {
+          comparisons++;
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+          }
+        }
+      }
+    }
+    
+    if (algo === 'selection') {
+      for (let i = 0; i < arr.length; i++) {
+        let minIdx = i;
+        for (let j = i + 1; j < arr.length; j++) {
+          comparisons++;
+          if (arr[j] < arr[minIdx]) minIdx = j;
+        }
+        [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+      }
+    }
+    
+    if (algo === 'insertion') {
+      for (let i = 1; i < arr.length; i++) {
+        let key = arr[i], j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+          comparisons++;
+          arr[j + 1] = arr[j];
+          j--;
+        }
+        comparisons++;
+        arr[j + 1] = key;
+      }
+    }
+    
+    if (algo === 'merge') {
+      function ms(a, l, r) {
+        if (l >= r) return;
+        const m = Math.floor((l + r) / 2);
+        ms(a, l, m);
+        ms(a, m + 1, r);
+        const left = a.slice(l, m + 1), right = a.slice(m + 1, r + 1);
+        let i = 0, j = 0, k = l;
+        while (i < left.length && j < right.length) {
+          comparisons++;
+          a[k++] = left[i] <= right[j] ? left[i++] : right[j++];
+        }
+        while (i < left.length) a[k++] = left[i++];
+        while (j < right.length) a[k++] = right[j++];
+      }
+      ms(arr, 0, arr.length - 1);
+    }
+    
+    if (algo === 'quick') {
+      function qs(a, lo, hi) {
+        if (lo < hi) {
+          const p = a[hi];
+          let i = lo - 1;
+          for (let j = lo; j < hi; j++) {
+            comparisons++;
+            if (a[j] < p) { i++; [a[i], a[j]] = [a[j], a[i]]; }
+          }
+          [a[i + 1], a[hi]] = [a[hi], a[i + 1]];
+          const pi = i + 1;
+          qs(a, lo, pi - 1);
+          qs(a, pi + 1, hi);
+        }
+      }
+      qs(arr, 0, arr.length - 1);
+    }
+    
+    const time = performance.now() - start;
+    results[algo] = { time, comparisons };
+  });
+  
+  renderGraphs(results);
+}
+
+function renderGraphs(results) {
+  const timeGraph = document.getElementById('timeGraph');
+  const compGraph = document.getElementById('comparisonsGraph');
+  
+  const maxTime = Math.max(...Object.values(results).map(r => r.time));
+  const maxComp = Math.max(...Object.values(results).map(r => r.comparisons));
+  
+  timeGraph.innerHTML = '';
+  compGraph.innerHTML = '';
+  
+  Object.entries(results).forEach(([algo, data]) => {
+    const [c1, c2] = colors[algo];
+    
+    const timeBar = document.createElement('div');
+    timeBar.className = 'graph-bar';
+    timeBar.style.height = '0px';
+    timeBar.style.background = `linear-gradient(180deg, ${c1}, ${c2})`;
+    timeBar.innerHTML = `
+      <span class="graph-bar-value">${data.time.toFixed(1)}ms</span>
+      <span class="graph-bar-label">${algo.charAt(0).toUpperCase() + algo.slice(1)}</span>
+    `;
+    timeGraph.appendChild(timeBar);
+    
+    setTimeout(() => {
+      timeBar.style.height = Math.max(10, (data.time / maxTime) * 180) + 'px';
+    }, 100);
+    
+    const compBar = document.createElement('div');
+    compBar.className = 'graph-bar';
+    compBar.style.height = '0px';
+    compBar.style.background = `linear-gradient(180deg, ${c1}, ${c2})`;
+    compBar.innerHTML = `
+      <span class="graph-bar-value">${data.comparisons.toLocaleString()}</span>
+      <span class="graph-bar-label">${algo.charAt(0).toUpperCase() + algo.slice(1)}</span>
+    `;
+    compGraph.appendChild(compBar);
+    
+    setTimeout(() => {
+      compBar.style.height = Math.max(10, (data.comparisons / maxComp) * 180) + 'px';
+    }, 100);
+  });
+}
+
+// Initialize
+generateArray();
+setTimeout(runBenchmark, 500);
+</script>
+
+</body>
+</html>
